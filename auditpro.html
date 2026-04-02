@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AuditPro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#fff;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;
+  --gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;
+  --blue:#2563eb;--blue-light:#eff6ff;--blue-mid:#bfdbfe;
+  --green:#16a34a;--green-light:#f0fdf4;--green-mid:#bbf7d0;
+  --red:#dc2626;--red-light:#fef2f2;
+  --orange:#d97706;--orange-light:#fffbeb;
+  --purple:#7c3aed;--purple-light:#f5f3ff;
+  --teal:#0d9488;--teal-light:#f0fdfa;
+  --radius:8px;--radius-lg:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08);
+}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;font-size:14px;line-height:1.5}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* NAV */
+nav{background:#fff;border-bottom:1px solid #e2e8f0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:#0f172a}
+.brand-icon{width:32px;height:32px;background:#0f172a;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.brand-icon svg{width:16px;height:16px}
+.nav-tabs{display:flex;gap:2px;background:#f1f5f9;border-radius:8px;padding:3px}
+.nav-tab{padding:6px 16px;border-radius:6px;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:#64748b;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.nav-tab.active{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.nav-tab:hover:not(.active){color:#334155}
+.badge{background:#2563eb;color:#fff;border-radius:10px;font-size:10px;font-weight:600;padding:1px 7px;line-height:1.4}
+
+/* MAIN */
+main{flex:1;padding:32px 24px;max-width:900px;margin:0 auto;width:100%}
+main.wide{max-width:1100px}
+
+/* PAGE HEADER */
+.page-hd{margin-bottom:28px}
+.page-hd h1{font-size:20px;font-weight:600;color:#0f172a;margin-bottom:4px}
+.page-hd p{font-size:13px;color:#64748b}
+
+/* STEPS */
+.steps{display:flex;align-items:center;margin-bottom:24px}
+.step{display:flex;align-items:center;gap:8px}
+.step-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;transition:all .2s}
+.step-n.done{background:#dcfce7;color:#16a34a}
+.step-n.active{background:#0f172a;color:#fff}
+.step-n.pending{background:#f1f5f9;color:#94a3b8;border:1.5px solid #e2e8f0}
+.step-label{font-size:13px;font-weight:500;color:#64748b}
+.step-label.active{color:#0f172a}
+.step-sep{flex:1;height:1px;background:#e2e8f0;margin:0 12px;max-width:48px}
+
+/* CARD */
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-hd{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #f1f5f9}
+.card-hd-icon{width:32px;height:32px;background:#f8fafc;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid #e2e8f0}
+.card-hd h2{font-size:14px;font-weight:600;color:#0f172a}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:5px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.grid-2{grid-template-columns:1fr}}
+@media(max-width:700px){.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.grid-3{grid-template-columns:1fr}}
+/* Tuiles effectifs : 3 colonnes sur mobile, 5 sur desktop */
+@media(max-width:700px){.grid-5{grid-template-columns:repeat(3,1fr);gap:8px}}
+@media(max-width:360px){.grid-5{grid-template-columns:repeat(2,1fr)}}
+label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+input,select{width:100%;padding:8px 11px;border:1.5px solid #e2e8f0;border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;color:#1e293b;background:#fff;transition:border-color .15s;outline:none}
+input:focus,select:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+input.err,select.err{border-color:#dc2626}
+.ferr{font-size:11px;color:#dc2626;margin-top:2px}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+
+/* EFFECTIF TILES */
+.eff-tile{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 14px;display:flex;flex-direction:column;gap:10px;transition:all .2s}
+.eff-tile.has-val{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 4%,#fff)}
+.eff-top{display:flex;align-items:center;justify-content:space-between}
+.eff-dot{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.eff-big{font-size:28px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;line-height:1}
+.eff-lbl{font-size:11px;font-weight:700;color:var(--tc);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eff-ctrl{display:flex;align-items:center;background:#f1f5f9;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0}
+.eff-btn{width:32px;height:32px;border:none;background:transparent;font-size:18px;font-weight:500;color:#475569;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;line-height:1;font-family:'Inter',sans-serif}
+.eff-btn:hover{background:#e2e8f0;color:#0f172a}
+.eff-btn:active{background:#cbd5e1}
+.eff-val{flex:1;text-align:center;font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;user-select:none}
+@media(max-width:700px){
+  .eff-tile{padding:12px 10px;gap:8px}
+  .eff-big{font-size:22px}
+  .eff-btn{width:26px;height:26px;font-size:16px}
+  .eff-val{font-size:13px}
+  .eff-lbl{font-size:10px;letter-spacing:.03em}
+}
+
+/* TOTAL PREVIEW */
+.total-preview{margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.total-preview.show{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.total-preview.empty{background:#f8fafc;color:#94a3b8;border:1px solid #e2e8f0}
+
+/* BANNER */
+.banner{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+
+/* EMPLOYEE BLOCK */
+.emp{border:1.5px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:12px;background:#fff;transition:border-color .15s}
+.emp:hover{border-color:#cbd5e1}
+.emp-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.emp-info{display:flex;align-items:center;gap:8px}
+.emp-num{font-size:13px;font-weight:600;color:#0f172a}
+.emp-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.del-btn{background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;padding:4px 8px;border-radius:6px;font-family:'Inter',sans-serif;transition:all .15s}
+.del-btn:hover{background:#fef2f2;color:#dc2626}
+.del-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid #e2e8f0;background:#fff;color:#334155;transition:all .15s}
+.btn:hover{border-color:#cbd5e1;background:#f8fafc}
+.btn-primary{background:#0f172a;color:#fff;border-color:#0f172a}
+.btn-primary:hover{background:#1e293b;border-color:#1e293b}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-danger{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.btn-danger:hover{background:#fee2e2}
+
+/* ACTIONS ROW */
+.act{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:12px}
+
+/* DIVIDER */
+hr{border:none;border-top:1px solid #f1f5f9;margin:20px 0}
+
+/* SUCCESS */
+.success{text-align:center;padding:56px 32px;background:#fff;border:1px solid #e2e8f0;border-radius:var(--radius-lg)}
+.success-icon{margin-bottom:20px;display:flex;justify-content:center}
+.success h2{font-size:18px;font-weight:600;color:#16a34a;margin-bottom:6px}
+.success p{font-size:14px;color:#64748b}
+
+/* RAPPORT HEADER */
+.rh{background:#0f172a;color:#fff;border-radius:var(--radius-lg);padding:32px;margin-bottom:20px}
+.rh h1{font-size:22px;font-weight:600;margin-bottom:4px;line-height:1.3}
+.rh-sub{font-size:13px;color:#64748b;margin-bottom:20px}
+.rh-meta{display:flex;gap:28px;flex-wrap:wrap}
+.rh-item{display:flex;flex-direction:column;gap:2px}
+.rh-item label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.rh-item span{font-size:13px;font-weight:500;color:#e2e8f0}
+
+/* KPI GRID */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:600px){.kpi-row{grid-template-columns:1fr}}
+@media(max-width:700px){
+  nav{padding:0 14px}
+  .nav-tabs{gap:1px}
+  .nav-tab{padding:5px 10px;font-size:12px}
+  main{padding:20px 14px}
+  .card{padding:16px}
+  .page-hd h1{font-size:17px}
+  .banner{flex-direction:column;align-items:flex-start;gap:8px}
+  .act{flex-wrap:wrap}
+  .rh{padding:20px}
+  .rh h1{font-size:17px}
+  .rh-meta{gap:14px}
+  .comm-grid{grid-template-columns:1fr}
+  .diag{grid-template-columns:1fr}
+  .tbl-wrap,.admin-tbl-wrap{font-size:12px}
+  .tbl th,.tbl td,.admin-tbl th,.admin-tbl td{padding:8px 10px}
+  .filter-bar{flex-direction:column}
+  .steps{gap:4px}
+  .step-sep{max-width:20px;margin:0 4px}
+  .step-label{font-size:11px}
+  .profile-grid{grid-template-columns:1fr}
+}
+.kpi{background:#fff;border:1px solid #e2e8f0;border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow)}
+.kpi-label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.kpi-val{font-size:22px;font-weight:600;color:#0f172a;font-variant-numeric:tabular-nums}
+.kpi-val.green{color:#16a34a}
+.kpi-val.blue{color:#2563eb}
+.kpi-sub{font-size:11px;color:#94a3b8;margin-top:4px}
+
+/* DIAGNOSTIC */
+.diag{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:600px){.diag{grid-template-columns:1fr}}
+.diag-col-title{font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;text-align:center;margin-bottom:10px}
+.diag-row{display:flex;gap:5px;margin-bottom:5px;align-items:center}
+.dl{width:28px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.db{flex:1;height:26px;border-radius:5px;display:flex;align-items:center;padding:0 8px}
+.db span{font-size:10px;font-weight:600;color:#fff;white-space:nowrap}
+
+/* SALARIES TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid #e2e8f0}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:#f8fafc;text-align:left;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1.5px solid #e2e8f0;white-space:nowrap}
+.tbl td{padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f8fafc}
+.tbl tfoot td{background:#f8fafc;font-weight:600;font-size:13px;padding:12px 14px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.pill-gray{background:#f1f5f9;color:#475569}
+.pill-green{background:#dcfce7;color:#15803d}
+.pill-blue{background:#dbeafe;color:#1d4ed8}
+.pill-orange{background:#fef3c7;color:#b45309}
+
+/* COMMISSION */
+.comm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:600px){.comm-grid{grid-template-columns:1fr}}
+.comm-card{border-radius:10px;padding:18px;border:1.5px solid #e2e8f0}
+.comm-card.blue{background:#eff6ff;border-color:#bfdbfe}
+.comm-card.green{background:#f0fdf4;border-color:#bbf7d0}
+.comm-card.neutral{background:#f8fafc}
+.comm-label{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.comm-val{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.comm-val.blue{color:#1d4ed8}
+.comm-val.green{color:#15803d}
+.comm-sub{font-size:11px;color:#94a3b8;margin-top:3px}
+
+/* CALC TABLE */
+.calc-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.calc-row:last-child{border:none}
+.calc-row .lbl{color:#64748b}
+.calc-row .val{font-weight:600;font-variant-numeric:tabular-nums}
+.calc-row .val.green{color:#16a34a}
+
+/* SECTION TITLE */
+.sec-title{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #f1f5f9}
+
+/* PROFILE GRID */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.profile-item{padding:10px 0;border-bottom:1px solid #f1f5f9}
+.profile-item:last-child,.profile-item:nth-last-child(2):not(:nth-child(odd)){border-bottom:none}
+.profile-key{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.profile-val{font-size:13px;font-weight:500;color:#1e293b}
+
+/* ADMIN TABLE */
+.admin-tbl-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid #e2e8f0;background:#fff}
+.admin-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.admin-tbl th{background:#f8fafc;text-align:left;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1.5px solid #e2e8f0;white-space:nowrap}
+.admin-tbl td{padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#334155}
+.admin-tbl tr:last-child td{border-bottom:none}
+.admin-tbl tr:hover td{background:#f8fafc}
+.empty{text-align:center;padding:48px;color:#94a3b8;font-size:13px}
+
+/* FILTER BAR */
+.filter-bar{background:#fff;border:1px solid #e2e8f0;border-radius:var(--radius-lg);padding:14px 18px;margin-bottom:16px;display:flex;gap:14px;flex-wrap:wrap}
+.filter-bar .fg{flex:1;min-width:180px}
+
+/* PRINT */
+@media print{nav,.no-print{display:none!important}body{background:#fff}main{padding:0;max-width:100%}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="8" width="3" height="7" rx="1" fill="white"/>
+        <rect x="6" y="5" width="3" height="10" rx="1" fill="white" opacity=".75"/>
+        <rect x="11" y="1" width="3" height="14" rx="1" fill="white" opacity=".5"/>
+      </svg>
+    </div>
+    AuditPro
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-form" onclick="showView('form')">Formulaire client</button>
+    <button class="nav-tab" id="tab-admin" onclick="showView('admin')">Admin — Audits <span class="badge" id="admin-count">0</span></button>
+  </div>
+</nav>
+
+<!-- ===== VUE FORMULAIRE ===== -->
+<main id="view-form">
+  <div class="page-hd">
+    <h1>Formulaire partenaires</h1>
+    <p>Renseignez les informations de votre entreprise et de vos salariés</p>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step"><div class="step-n active" id="sn1">1</div><span class="step-label active" id="sl1">Entreprise</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-n pending" id="sn2">2</div><span class="step-label" id="sl2">Salariés</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-n pending" id="sn3">3</div><span class="step-label" id="sl3">Confirmation</span></div>
+  </div>
+
+  <!-- ÉTAPE 1 -->
+  <div id="step1">
+    <div class="card">
+      <div class="card-hd"><div class="card-hd-icon">🏢</div><h2>Informations entreprise</h2></div>
+      <div class="grid-2">
+        <div class="fg"><label>Nom de l'entreprise *</label><input id="f-name" placeholder="Ex : Stradium Advisory" /></div>
+        <div class="fg"><label>SIRET *</label>
+          <input id="f-siret" placeholder="14 chiffres" maxlength="14"
+            oninput="this.value=this.value.replace(/\D/g,'').slice(0,14)" />
+        </div>
+        <div class="fg"><label>Téléphone dirigeant *</label><input id="f-phone" placeholder="01 23 45 67 89" /></div>
+        <div class="fg">
+          <label>Forme juridique *</label>
+          <select id="f-statut" onchange="onStatutChange()">
+            <option value="">Sélectionner une forme juridique</option>
+            <optgroup label="Sociétés commerciales">
+              <option value="SAS">SAS</option>
+              <option value="SASU">SASU</option>
+              <option value="SARL">SARL</option>
+              <option value="EURL">EURL</option>
+              <option value="SA">SA</option>
+              <option value="EI">Entreprise Individuelle (EI)</option>
+              <option value="EIRL">EIRL</option>
+            </optgroup>
+            <optgroup label="Associations">
+              <option value="ASSO_EMPLOYEUSE">Association loi 1901 employeuse</option>
+            </optgroup>
+            <optgroup label="Autres structures employeuses">
+              <option value="SCOP">SCOP</option>
+              <option value="SCIC">SCIC</option>
+              <option value="COOP">Coopérative</option>
+              <option value="GIE">GIE</option>
+            </optgroup>
+            <optgroup label="Travailleurs indépendants (AVAT)">
+              <option value="MICRO">Micro-entrepreneur</option>
+              <option value="TNS">Gérant TNS / Profession libérale</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Secteur / OPCO *</label>
+          <select id="f-opco">
+            <option value="">Sélectionner un OPCO</option>
+            <option value="OPCO AFDAS">OPCO AFDAS</option>
+            <option value="OPCO 2i">OPCO 2i</option>
+            <option value="OPCO AKTO">OPCO AKTO</option>
+            <option value="OPCO ATLAS">OPCO ATLAS</option>
+            <option value="OPCO COMMERCE">OPCO COMMERCE</option>
+            <option value="OPCO CONSTRUCTYS">OPCO CONSTRUCTYS</option>
+            <option value="OPCO EP">OPCO EP</option>
+            <option value="OPCO MOBILITÉ">OPCO MOBILITÉ</option>
+            <option value="OPCO OCAPIAT">OPCO OCAPIAT</option>
+            <option value="OPCO SANTÉ">OPCO SANTÉ</option>
+            <option value="OPCO UNIFORMATION">OPCO UNIFORMATION</option>
+          </select>
+          <a href="https://quel-est-mon-opco.francecompetences.fr/" target="_blank"
+            style="font-size:11px;color:#2563eb;margin-top:4px;display:inline-flex;align-items:center;gap:4px;text-decoration:none">
+            🔍 Trouver mon OPCO via France Compétences
+          </a>
+        </div>
+      </div>
+
+      <!-- Bloc AVAT — micro-entrepreneur / TNS uniquement -->
+      <div id="bloc-avat" style="display:none;margin-top:16px">
+        <hr>
+        <div class="card-hd" style="margin-bottom:12px;padding-bottom:0;border-bottom:none">
+          <div class="card-hd-icon">🛡️</div>
+          <h2>Assurance Volontaire AT/MP (AVAT)</h2>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px;font-size:12px;color:#92400e;margin-bottom:14px;line-height:1.7">
+          En tant que travailleur indépendant, vous n'êtes pas automatiquement couvert.
+        </div>
+        <div class="fg" style="max-width:340px">
+          <label>Avez-vous souscrit à l'AVAT ? *</label>
+          <select id="f-avat" onchange="onAvatChange()">
+            <option value="">Sélectionner</option>
+            <option value="oui">Oui, j'ai souscrit à l'AVAT</option>
+            <option value="non">Non, pas encore</option>
+          </select>
+        </div>
+        <div id="avat-non-msg" style="display:none"></div>
+        <div id="avat-oui-msg" style="display:none;margin-top:12px;padding:12px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:12px;color:#166534;line-height:1.7">
+          ✅ Vous êtes éligible aux subventions FIPU pour le diagnostic ergonomique et les actions de sensibilisation.
+        </div>
+      </div>
+
+      <!-- Bloc effectifs — sociétés employeuses uniquement -->
+      <div id="bloc-effectifs" style="display:none;margin-top:16px">
+        <hr>
+        <div class="card-hd" style="margin-bottom:14px;padding-bottom:0;border-bottom:none">
+          <div class="card-hd-icon">👥</div>
+          <h2>Effectifs par type de contrat</h2>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-bottom:14px">Veuillez sélectionner le nombre de salariés par type de contrat.</p>
+        <div class="grid-5">
+          <div class="eff-tile" id="tile-cdi" style="--tc:#2563eb">
+            <div class="eff-top"><div class="eff-dot"></div></div>
+            <div class="eff-big" id="eff-big-cdi">0</div>
+            <div class="eff-lbl">CDI</div>
+            <div class="eff-ctrl">
+              <button class="eff-btn" onclick="changeEff('cdi',-1)">−</button>
+              <span class="eff-val" id="eff-val-cdi">0</span>
+              <button class="eff-btn" onclick="changeEff('cdi',1)">+</button>
+            </div>
+          </div>
+          <div class="eff-tile" id="tile-cdd" style="--tc:#7c3aed">
+            <div class="eff-top"><div class="eff-dot"></div></div>
+            <div class="eff-big" id="eff-big-cdd">0</div>
+            <div class="eff-lbl">CDD</div>
+            <div class="eff-ctrl">
+              <button class="eff-btn" onclick="changeEff('cdd',-1)">−</button>
+              <span class="eff-val" id="eff-val-cdd">0</span>
+              <button class="eff-btn" onclick="changeEff('cdd',1)">+</button>
+            </div>
+          </div>
+          <div class="eff-tile" id="tile-app" style="--tc:#dc2626">
+            <div class="eff-top"><div class="eff-dot"></div></div>
+            <div class="eff-big" id="eff-big-app">0</div>
+            <div class="eff-lbl">Apprentissage</div>
+            <div class="eff-ctrl">
+              <button class="eff-btn" onclick="changeEff('app',-1)">−</button>
+              <span class="eff-val" id="eff-val-app">0</span>
+              <button class="eff-btn" onclick="changeEff('app',1)">+</button>
+            </div>
+          </div>
+          <div class="eff-tile" id="tile-alt" style="--tc:#d97706">
+            <div class="eff-top"><div class="eff-dot"></div></div>
+            <div class="eff-big" id="eff-big-alt">0</div>
+            <div class="eff-lbl">Alternance</div>
+            <div class="eff-ctrl">
+              <button class="eff-btn" onclick="changeEff('alt',-1)">−</button>
+              <span class="eff-val" id="eff-val-alt">0</span>
+              <button class="eff-btn" onclick="changeEff('alt',1)">+</button>
+            </div>
+          </div>
+          <div class="eff-tile" id="tile-pro" style="--tc:#0d9488">
+            <div class="eff-top"><div class="eff-dot"></div></div>
+            <div class="eff-big" id="eff-big-pro">0</div>
+            <div class="eff-lbl">Contrat Pro</div>
+            <div class="eff-ctrl">
+              <button class="eff-btn" onclick="changeEff('pro',-1)">−</button>
+              <span class="eff-val" id="eff-val-pro">0</span>
+              <button class="eff-btn" onclick="changeEff('pro',1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="total-preview empty" id="eff-preview">Renseignez les effectifs pour générer les blocs salariés</div>
+      </div>
+
+      <!-- Message statut non sélectionné -->
+      <div id="bloc-statut-hint" style="margin-top:16px;padding:14px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;font-size:12px;color:#94a3b8;text-align:center">
+        Sélectionnez une forme juridique pour afficher les champs correspondants
+      </div>
+
+    </div>
+    <div class="act"><div></div><button class="btn btn-primary" onclick="goStep2()">Continuer →</button></div>
+  </div>
+
+  <!-- ÉTAPE 2 -->
+  <div id="step2" style="display:none">
+    <div class="banner">
+      <div class="chips" id="chips-banner"></div>
+      <button class="btn btn-sm no-print" onclick="goBackStep1()">✏ Modifier effectifs</button>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-hd-icon">👤</div><h2>Salariés à analyser</h2></div>
+      <p style="font-size:12px;color:#64748b;margin-bottom:16px">Les blocs ont été générés selon vos effectifs. Le type de contrat est pré-rempli — complétez les informations de chaque salarié.</p>
+      <div id="emp-list"></div>
+      <button class="btn no-print" onclick="addEmployee()" style="margin-top:4px;font-size:12px">+ Ajouter un salarié manuellement</button>
+    </div>
+    <div class="act">
+      <button class="btn no-print" onclick="goBackStep1()">← Retour</button>
+      <button class="btn btn-primary" onclick="goStep3()">Confirmer →</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 3 -->
+  <div id="step3" style="display:none">
+    <div class="card">
+      <div class="card-hd"><div class="card-hd-icon" style="background:#f0fdf4;border-color:#bbf7d0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="7" stroke="#16a34a" stroke-width="1.5"/><path d="M4.5 8.5L6.5 10.5L11 6" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2>Confirmation</h2></div>
+      <div id="confirm-content" style="font-size:13px;line-height:1.9;color:#475569;margin-bottom:20px"></div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;font-size:12px;color:#64748b;line-height:1.7">
+        Nous avons bien reçu votre formulaire. Nos équipes juridiques vous recontacteront sous 96 heures ouvrées.
+      </div>
+    </div>
+    <div class="act">
+      <button class="btn no-print" onclick="goBackStep2()">← Retour</button>
+      <button class="btn btn-primary" id="submit-btn" onclick="submitForm()">Envoyer</button>
+    </div>
+  </div>
+
+  <!-- SUCCÈS -->
+  <div id="step-success" style="display:none">
+    <div class="success">
+      <div class="success-icon">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="27" stroke="#16a34a" stroke-width="2"/>
+          <path d="M16 28.5L23.5 36L40 20" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>Merci, vos informations ont bien été transmises.</h2>
+      <p style="margin-bottom:20px">Nos équipes juridiques vous recontacteront sous 96 heures ouvrées.</p>
+      <button class="btn btn-primary" onclick="newForm()">Nouveau formulaire</button>
+    </div>
+  </div>
+</main>
+
+<!-- ===== VUE ADMIN ===== -->
+<main id="view-admin" style="display:none" class="wide">
+  <div id="admin-list-view">
+    <div class="page-hd">
+      <h1>Soumissions & Audits</h1>
+      <p id="admin-subtitle">0 dossier reçu</p>
+    </div>
+    <div class="filter-bar">
+      <div class="fg"><label>Rechercher</label><input id="admin-search" placeholder="Nom entreprise, SIRET..." oninput="renderAdmin()" /></div>
+      <div class="fg"><label>Contrat</label>
+        <select id="admin-filter-contract" onchange="renderAdmin()">
+          <option value="">Tous les contrats</option>
+          <option value="CDI">CDI</option><option value="CDD">CDD</option>
+          <option value="Contrat apprentissage">Apprentissage</option>
+          <option value="Alternance">Alternance</option><option value="Contrat Pro">Contrat Pro</option>
+        </select>
+      </div>
+    </div>
+    <div class="admin-tbl-wrap">
+      <table class="admin-tbl">
+        <thead><tr>
+          <th>Entreprise</th><th>SIRET</th><th>Statut</th><th>Téléphone</th>
+          <th>Salariés</th><th>Éligibles</th><th>Économie totale</th><th>FIPU</th><th>Date</th><th></th>
+        </tr></thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VUE RAPPORT -->
+  <div id="admin-rapport-view" style="display:none">
+    <div class="no-print" style="display:flex;gap:10px;margin-bottom:20px">
+      <button class="btn" onclick="closeRapport()">← Retour</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Imprimer / PDF</button>
+    </div>
+    <div id="rapport-content"></div>
+  </div>
+</main>
+</div>
+
+<script>
+// ===== STATUT JURIDIQUE =====
+const STATUTS_EMPLOYEURS   = ['SAS','SASU','SARL','EURL','SA','EI','EIRL','ASSO_EMPLOYEUSE','SCOP','SCIC','COOP','GIE'];
+const STATUTS_INDEPENDANTS = ['MICRO','TNS'];
+
+function onStatutChange() {
+  const statut   = document.getElementById('f-statut').value;
+  const blocEff  = document.getElementById('bloc-effectifs');
+  const blocAvat = document.getElementById('bloc-avat');
+  const blocHint = document.getElementById('bloc-statut-hint');
+  blocEff.style.display  = 'none';
+  blocAvat.style.display = 'none';
+  blocHint.style.display = 'none';
+  if (!statut) { blocHint.style.display = 'block'; return; }
+  if (STATUTS_EMPLOYEURS.includes(statut)) {
+    blocEff.style.display = 'block';
+  } else if (STATUTS_INDEPENDANTS.includes(statut)) {
+    blocAvat.style.display = 'block';
+    document.getElementById('f-avat').value = '';
+    document.getElementById('avat-non-msg').style.display = 'none';
+    document.getElementById('avat-oui-msg').style.display = 'none';
+  }
+}
+function onAvatChange() {
+  const val = document.getElementById('f-avat').value;
+  document.getElementById('avat-non-msg').style.display = val==='non' ? 'block' : 'none';
+  document.getElementById('avat-oui-msg').style.display = val==='oui' ? 'block' : 'none';
+}
+function isIndependant() {
+  return STATUTS_INDEPENDANTS.includes(document.getElementById('f-statut').value);
+}
+
+// ===== DONNÉES =====
+let submissions = JSON.parse(localStorage.getItem('audit_subs') || '[]');
+let employees = [];
+let empErrors = [];
+const CONTRACT_TYPES = ['CDI','CDD','Contrat apprentissage','Alternance','Contrat Pro'];
+const CONTRACT_COLORS = {
+  'CDI':     {bg:'#eff6ff',color:'#1d4ed8'},
+  'CDD':     {bg:'#f5f3ff',color:'#5b21b6'},
+  'Contrat apprentissage':{bg:'#fef2f2',color:'#b91c1c'},
+  'Alternance':{bg:'#fffbeb',color:'#b45309'},
+  'Contrat Pro':{bg:'#f0fdfa',color:'#0f766e'},
+};
+const EFF_MAP = [
+  {key:'cdi',contrat:'CDI',color:'#2563eb'},
+  {key:'cdd',contrat:'CDD',color:'#7c3aed'},
+  {key:'app',contrat:'Contrat apprentissage',color:'#dc2626'},
+  {key:'alt',contrat:'Alternance',color:'#d97706'},
+  {key:'pro',contrat:'Contrat Pro',color:'#0d9488'},
+];
+const eff = {cdi:0,cdd:0,app:0,alt:0,pro:0};
+
+
+
+function showView(v) {
+  document.getElementById('view-form').style.display = v==='form'?'block':'none';
+  document.getElementById('view-admin').style.display = v==='admin'?'block':'none';
+  document.getElementById('tab-form').classList.toggle('active', v==='form');
+  document.getElementById('tab-admin').classList.toggle('active', v==='admin');
+  if(v==='admin') renderAdmin();
+}
+
+// ===== EFFECTIFS =====
+function changeEff(key, delta) {
+  eff[key] = Math.max(0, Math.min(50, eff[key] + delta));
+  document.getElementById('eff-big-'+key).textContent = eff[key];
+  document.getElementById('eff-val-'+key).textContent = eff[key];
+  const tile = document.getElementById('tile-'+key);
+  tile.classList.toggle('has-val', eff[key]>0);
+  updateTotalPreview();
+}
+function getTotal() { return EFF_MAP.reduce((s,e)=>s+eff[e.key],0); }
+function updateTotalPreview() {
+  const total = getTotal();
+  const el = document.getElementById('eff-preview');
+  if(total>0) {
+    el.className='total-preview show';
+    el.textContent = `✓  ${total} bloc${total>1?'s':''} salarié${total>1?'s':''} seront générés automatiquement à l'étape suivante`;
+  } else {
+    el.className='total-preview empty';
+    el.textContent='Renseignez les effectifs pour générer les blocs salariés';
+  }
+}
+
+// ===== STEPS =====
+function setStep(n) {
+  document.getElementById('step1').style.display = n===1?'block':'none';
+  document.getElementById('step2').style.display = n===2?'block':'none';
+  document.getElementById('step3').style.display = n===3?'block':'none';
+  document.getElementById('step-success').style.display = 'none';
+  [1,2,3].forEach(i=>{
+    const sn=document.getElementById('sn'+i), sl=document.getElementById('sl'+i);
+    if(i<n){ sn.className='step-n done'; sn.textContent='✓'; sl.className='step-label'; }
+    else if(i===n){ sn.className='step-n active'; sn.textContent=i; sl.className='step-label active'; }
+    else{ sn.className='step-n pending'; sn.textContent=i; sl.className='step-label'; }
+  });
+}
+
+// ===== VALIDATION =====
+function validateStep1() {
+  let ok=true;
+  const name=document.getElementById('f-name'), siret=document.getElementById('f-siret'), phone=document.getElementById('f-phone');
+  [name,siret,phone].forEach(el=>{ el.classList.remove('err'); const fe=el.nextElementSibling; if(fe&&fe.className==='ferr') fe.remove(); });
+  if(!name.value.trim()){ markErr(name,'Requis'); ok=false; }
+  if(!/^\d{14}$/.test(siret.value)){ markErr(siret,'14 chiffres requis'); ok=false; }
+  const p=phone.value.replace(/\s/g,'');
+  if(!p){ markErr(phone,'Requis'); ok=false; }
+  else if(p.length<8||p.length>20){ markErr(phone,'Entre 8 et 20 caractères'); ok=false; }
+  const statut=document.getElementById('f-statut');
+  if(!statut.value){ markErr(statut,'Requis'); ok=false; }
+  const opco=document.getElementById('f-opco');
+  if(!opco.value){ markErr(opco,'Requis'); ok=false; }
+  // Validation AVAT pour indépendants
+  if(STATUTS_INDEPENDANTS.includes(statut.value)) {
+    const avat=document.getElementById('f-avat');
+    if(!avat.value){ markErr(avat,'Requis'); ok=false; }
+  }
+  return ok;
+}
+function markErr(el, msg) {
+  el.classList.add('err');
+  const fe=document.createElement('span'); fe.className='ferr'; fe.textContent=msg;
+  el.parentNode.insertBefore(fe,el.nextSibling);
+}
+function validateStep2() {
+  let ok=true; empErrors=[];
+  employees.forEach((emp,i)=>{
+    const e={};
+    if(!emp.last_name.trim()) e.last_name='Requis';
+    if(!emp.first_name.trim()) e.first_name='Requis';
+    if(!emp.birth_date) e.birth_date='Requis';
+    else if(new Date(emp.birth_date)>new Date()) e.birth_date='Date future invalide';
+    const s=parseInt(emp.gross_salary_monthly,10);
+    if(emp.gross_salary_monthly===''||emp.gross_salary_monthly===undefined||emp.gross_salary_monthly===null) e.gross_salary_monthly='Requis';
+    else if(isNaN(s)||s<=0) e.gross_salary_monthly='Entier positif requis';
+    if(!emp.contract_type) e.contract_type='Requis';
+    if(!emp.job_title.trim()) e.job_title='Requis';
+    empErrors[i]=Object.keys(e).length?e:null;
+    if(Object.keys(e).length) ok=false;
+  });
+  renderEmployees();
+  return ok;
+}
+
+// ===== EMPLOYEE MANAGEMENT =====
+function emptyEmployee(contract_type='') {
+  return {last_name:'',first_name:'',birth_date:'',gross_salary_monthly:'',contract_type,job_title:'',rqth:false};
+}
+function syncEmployeesFromEffectifs() {
+  const target=[];
+  EFF_MAP.forEach(({key,contrat})=>{ for(let i=0;i<eff[key];i++) target.push(contrat); });
+  const byContrat={};
+  employees.forEach(emp=>{ if(!byContrat[emp.contract_type]) byContrat[emp.contract_type]=[]; byContrat[emp.contract_type].push(emp); });
+  const newList=target.map(contrat=>{
+    if(byContrat[contrat]&&byContrat[contrat].length>0) return byContrat[contrat].shift();
+    return emptyEmployee(contrat);
+  });
+  employees = newList.length>0 ? newList : [emptyEmployee()];
+}
+function addEmployee() { employees.push(emptyEmployee()); renderEmployees(); renderChipsBanner(); }
+function removeEmployee(i) { if(employees.length>1){ employees.splice(i,1); empErrors.splice(i,1); renderEmployees(); renderChipsBanner(); } }
+function updateField(i, field, value) { employees[i][field]=value; }
+
+function renderEmployees() {
+  const list=document.getElementById('emp-list');
+  list.innerHTML='';
+  employees.forEach((emp,i)=>{
+    const errs=empErrors[i]||{};
+    const ct=emp.contract_type;
+    const ctStyle=CONTRACT_COLORS[ct]||{bg:'#f1f5f9',color:'#475569'};
+    const div=document.createElement('div'); div.className='emp';
+    div.innerHTML=`
+      <div class="emp-hd">
+        <div class="emp-info">
+          <span class="emp-num">Salarié ${i+1}</span>
+          <span class="emp-tag" style="background:${ctStyle.bg};color:${ctStyle.color}">${ct||'—'}</span>
+        </div>
+        <button class="del-btn" onclick="removeEmployee(${i})" ${employees.length<=1?'disabled':''}>✕ Supprimer</button>
+      </div>
+      <div class="grid-2">
+        <div class="fg">
+          <label>Nom *</label>
+          <input value="${e(emp.last_name)}" oninput="updateField(${i},'last_name',this.value)" placeholder="Dupont" class="${errs.last_name?'err':''}" />
+          ${errs.last_name?`<span class="ferr">${errs.last_name}</span>`:''}
+        </div>
+        <div class="fg">
+          <label>Prénom *</label>
+          <input value="${e(emp.first_name)}" oninput="updateField(${i},'first_name',this.value)" placeholder="Jean" class="${errs.first_name?'err':''}" />
+          ${errs.first_name?`<span class="ferr">${errs.first_name}</span>`:''}
+        </div>
+        <div class="fg">
+          <label>Date de naissance *</label>
+          <input type="date" value="${e(emp.birth_date)}" oninput="updateField(${i},'birth_date',this.value)" max="${new Date().toISOString().split('T')[0]}" class="${errs.birth_date?'err':''}" />
+          ${errs.birth_date?`<span class="ferr">${errs.birth_date}</span>`:''}
+        </div>
+        <div class="fg">
+          <label>Salaire brut mensuel (€) *</label>
+          <input type="number" value="${emp.gross_salary_monthly??''}" oninput="updateField(${i},'gross_salary_monthly',this.value===''?'':parseInt(this.value)||0)" placeholder="3000" min="1" class="${errs.gross_salary_monthly?'err':''}" />
+          ${errs.gross_salary_monthly?`<span class="ferr">${errs.gross_salary_monthly}</span>`:''}
+        </div>
+        <div class="fg">
+          <label>Type de contrat *</label>
+          <select onchange="updateField(${i},'contract_type',this.value);renderEmployees();renderChipsBanner()" class="${errs.contract_type?'err':''}">
+            <option value="">Sélectionner</option>
+            ${CONTRACT_TYPES.map(c=>`<option value="${c}" ${emp.contract_type===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+          ${errs.contract_type?`<span class="ferr">${errs.contract_type}</span>`:''}
+        </div>
+        <div class="fg">
+          <label>Poste *</label>
+          <input value="${e(emp.job_title)}" oninput="updateField(${i},'job_title',this.value)" placeholder="Comptable, Développeur..." class="${errs.job_title?'err':''}" />
+          ${errs.job_title?`<span class="ferr">${errs.job_title}</span>`:''}
+        </div>
+        <div class="fg" style="justify-content:flex-end;padding-top:18px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;font-size:12px;font-weight:500;color:#374151">
+            <input type="checkbox" ${emp.rqth?'checked':''} onchange="updateField(${i},'rqth',this.checked)" style="width:auto;accent-color:#2563eb" />
+            Travailleur reconnu handicapé (RQTH)
+          </label>
+        </div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+function e(v){return (v||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+
+function renderChipsBanner() {
+  const el=document.getElementById('chips-banner');
+  // Compter les blocs réels par type de contrat
+  const counts={};
+  employees.forEach(emp=>{
+    const ct=emp.contract_type||'—';
+    counts[ct]=(counts[ct]||0)+1;
+  });
+  let html='<span style="font-size:12px;font-weight:600;color:#64748b">Effectifs :</span>';
+  // Afficher dans l'ordre du EFF_MAP + les types ajoutés manuellement
+  const shown=new Set();
+  EFF_MAP.forEach(({contrat})=>{
+    if(counts[contrat]){
+      const ct=CONTRACT_COLORS[contrat]||{bg:'#f1f5f9',color:'#475569'};
+      html+=`<span class="chip" style="background:${ct.bg};color:${ct.color}">${contrat} × ${counts[contrat]}</span>`;
+      shown.add(contrat);
+    }
+  });
+  // Types hors EFF_MAP (ajoutés manuellement sans type)
+  Object.entries(counts).forEach(([ct,n])=>{
+    if(!shown.has(ct)){
+      html+=`<span class="chip" style="background:#f1f5f9;color:#475569">${ct} × ${n}</span>`;
+    }
+  });
+  html+=`<span style="font-size:12px;color:#94a3b8">→ ${employees.length} salarié${employees.length>1?'s':''} à renseigner</span>`;
+  el.innerHTML=html;
+}
+
+// ===== NAVIGATION STEPS =====
+function goStep2() {
+  if(!validateStep1()) return;
+  if(isIndependant()) {
+    // Pas d'étape salariés — aller directement à la confirmation
+    goStep3Direct();
+    return;
+  }
+  syncEmployeesFromEffectifs();
+  renderEmployees();
+  renderChipsBanner();
+  setStep(2);
+}
+function goStep3Direct() {
+  // Pour les indépendants : confirmation sans salariés
+  const name=document.getElementById('f-name').value;
+  const siret=document.getElementById('f-siret').value;
+  const phone=document.getElementById('f-phone').value;
+  const statut=document.getElementById('f-statut').value;
+  const avat=document.getElementById('f-avat').value;
+  document.getElementById('confirm-content').innerHTML=`
+    <strong style="color:#0f172a;font-size:14px">${name}</strong> — SIRET ${siret}<br>
+    Téléphone : ${phone}<br>
+    Forme juridique : ${statut}<br>
+    AVAT souscrite : ${avat==='oui'?'<span style="color:#16a34a;font-weight:600">Oui ✓</span>':'<span style="color:#d97706;font-weight:600">Non — accompagnement souscription prévu</span>'}`;
+  setStep(3);
+}
+function goBackStep1() { setStep(1); }
+function goBackStep2() { setStep(2); }
+function goStep3() {
+  if(isIndependant()){ goStep3Direct(); return; }
+  if(!validateStep2()) return;
+  const name=document.getElementById('f-name').value;
+  const siret=document.getElementById('f-siret').value;
+  const phone=document.getElementById('f-phone').value;
+  const effTxt = EFF_MAP.filter(e=>eff[e.key]>0).map(e=>`${e.contrat} ${eff[e.key]}`).join(' · ');
+  document.getElementById('confirm-content').innerHTML=`
+    <strong style="color:#0f172a;font-size:14px">${name}</strong> — SIRET ${siret}<br>
+    Téléphone : ${phone} · ${employees.length} salarié${employees.length>1?'s':''} à analyser<br>
+    Effectifs : ${effTxt||'—'}`;
+  setStep(3);
+}
+
+function submitForm() {
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='Envoi en cours...';
+  const sub = {
+    id: Date.now().toString(),
+    submitted_at: new Date().toISOString(),
+    entreprise: {
+      name: document.getElementById('f-name').value,
+      siret: document.getElementById('f-siret').value,
+      phone: document.getElementById('f-phone').value,
+      opco: document.getElementById('f-opco').value,
+      statut_juridique: document.getElementById('f-statut').value,
+      avat: document.getElementById('f-avat') ? document.getElementById('f-avat').value : '',
+      effectif_cdi: eff.cdi, effectif_cdd: eff.cdd,
+      effectif_total: eff.cdi+eff.cdd+eff.app+eff.alt+eff.pro,
+      effectif_apprentissage: eff.app, effectif_alternance: eff.alt,
+      effectif_contrat_pro: eff.pro,
+    },
+    salaries: isIndependant() ? [] : employees.map(emp=>({...emp, gross_salary_monthly: parseInt(emp.gross_salary_monthly)||0}))
+  };
+  submissions.unshift(sub);
+  localStorage.setItem('audit_subs', JSON.stringify(submissions));
+  updateAdminCount();
+  [1,2,3].forEach(i=>document.getElementById('step'+i).style.display='none');
+  document.getElementById('step-success').style.display='block';
+  btn.disabled=false; btn.textContent='Envoyer';
+}
+
+function newForm() {
+  document.getElementById('f-opco').value='';
+  document.getElementById('f-siret').value='';
+  document.getElementById('f-phone').value='';
+  document.getElementById('f-statut').value='';
+  document.getElementById('f-avat').value='';
+  document.getElementById('bloc-effectifs').style.display='none';
+  document.getElementById('bloc-avat').style.display='none';
+  document.getElementById('bloc-statut-hint').style.display='block';
+  document.getElementById('avat-non-msg').style.display='none';
+  document.getElementById('avat-oui-msg').style.display='none';
+  EFF_MAP.forEach(({key})=>{
+    eff[key]=0;
+    document.getElementById('eff-big-'+key).textContent=0;
+    document.getElementById('eff-val-'+key).textContent=0;
+    document.getElementById('tile-'+key).classList.remove('has-val');
+  });
+  employees=[]; empErrors=[];
+  document.getElementById('step-success').style.display='none';
+  setStep(1);
+}
+
+// ===== CALCULS AUDIT =====
+
+// -- Règles FIPU selon statut juridique --
+const FIPU_STATUTS_COMPLETS = ['SAS','SARL','SA','EI','SCOP','GIE','ASSO_EMPLOYEUSE','ASSO_SPORTIVE'];
+const FIPU_STATUTS_PARTIEL  = ['MICRO','TNS'];
+const FIPU_MONTANTS = {
+  preventeur:   2735,  // net après commission — uniquement statuts complets avec salariés
+  diagnostic:   3000,  // net après commission — tous statuts éligibles
+  sensibilisation: 3000 // net après commission — tous statuts éligibles
+};
+const FIPU_AVAT_NOTE = 'Nécessite au préalable la souscription à l\'Assurance Volontaire AT/MP (AVAT) auprès de l\'URSSAF';
+
+function calculerFIPU(statut, nbSalaries) {
+  const complet = FIPU_STATUTS_COMPLETS.includes(statut);
+  const partiel  = FIPU_STATUTS_PARTIEL.includes(statut);
+  if (!complet && !partiel) return { eligible:false, preventeur:0, diagnostic:0, sensibilisation:0, total:0, avat:false, detail:[] };
+  const hasSalaries = (nbSalaries||0) > 0;
+  const preventeur  = (complet && hasSalaries) ? FIPU_MONTANTS.preventeur : 0;
+  const diagnostic  = FIPU_MONTANTS.diagnostic;
+  const sensib      = FIPU_MONTANTS.sensibilisation;
+  const total       = preventeur + diagnostic + sensib;
+  const detail = [];
+  if (preventeur>0) detail.push({label:'Salarié préventeur', montant: preventeur});
+  detail.push({label:'Diagnostic ergonomique', montant: diagnostic});
+  detail.push({label:'Actions de sensibilisation', montant: sensib});
+  return { eligible:true, preventeur, diagnostic, sensibilisation:sensib, total, avat: partiel, detail };
+}
+
+// -- Règles PDC --
+function calculerPDC(nbSalaries, commTotal) {
+  const eligible = (nbSalaries||0) < 50 && (nbSalaries||0) > 0;
+  return { eligible, montant: eligible ? 8000 : 0, commEconomisee: eligible ? commTotal : 0 };
+}
+
+// -- Règles formation --
+function calculerAge(d) {
+  const t=new Date(), b=new Date(d);
+  let age=t.getFullYear()-b.getFullYear();
+  const m=t.getMonth()-b.getMonth();
+  if(m<0||(m===0&&t.getDate()<b.getDate())) age--;
+  return age;
+}
+
+function enrichirSalarie(s, nbTotalSalaries) {
+  const age      = calculerAge(s.birth_date);
+  const ct       = s.contract_type;
+  const sba      = (s.gross_salary_monthly||0)*12;
+  const isCDICDD = ct==='CDI'||ct==='CDD';
+  const isApp    = ct==='Contrat apprentissage';
+  const isAltPro = ct==='Alternance'||ct==='Contrat Pro';
+
+  let sc1=0, sc1Label='';
+  let sc2=0, sc2Label='';
+  let sc3=0, sc3Label='';
+
+  if (isCDICDD) {
+    // Scénario #1 — aide principale
+    if (age>=16 && age<=29) { sc1=7300; sc1Label='100%'; }
+    else if (age>29)        { sc1=7300; sc1Label='Dérogation*'; }
+    // Scénario #2 — tuteur apprentissage
+    sc2=2070; sc2Label='Tuteur App.';
+    // Scénario #3 — tuteur reconversion
+    sc3=1380; sc3Label='Tuteur Reco.';
+  }
+  // Apprentissage et alternance/contrat pro : aucun scénario
+
+  const eligible = sc1 > 0;
+  const tuteur   = isCDICDD;
+
+  return {
+    ...s, age, sba,
+    sc1, sc1Label, sc2, sc2Label, sc3, sc3Label,
+    contribution: sc1,
+    scenario100: (isCDICDD && age>=16 && age<=29) ? 7300 : 0,
+    eligible, tuteur,
+    coutActuel:   sba*1.27,
+    coutOptimise: isCDICDD&&age>=16&&age<=29 ? sba*1.19 : sba*1.27
+  };
+}
+
+function calculerAudit(sub) {
+  const statut     = sub.entreprise.statut_juridique||'';
+  const nbSal      = sub.salaries.length;
+  const sal = sub.salaries
+    .map(s=>enrichirSalarie(s, sub.entreprise.effectif_total||nbSal))
+    .sort((a,b) => b.sc1 - a.sc1 || b.sc2 - a.sc2);
+
+  // Formation
+  const ecoFormation = sal.reduce((s,e)=>s+e.sc1,0);
+  const eco100Form   = sal.reduce((s,e)=>s+e.scenario100,0);
+
+  // FIPU Santé
+  const fipu = calculerFIPU(statut, nbSal);
+
+  // Totaux soumis à commission
+  const ecoSoumise = ecoFormation + fipu.total;
+  const eco100     = eco100Form   + fipu.total;
+
+  // Commission (formation + santé, PAS PDC)
+  const comm10     = ecoSoumise * 0.10;
+  const commTotal  = 990 + comm10;
+
+  // PDC (hors commission)
+  const pdc = calculerPDC(nbSal, commTotal);
+
+  // Économie client nette
+  const ecoClient = ecoSoumise - comm10;
+
+  // Totaux
+  const ecoTotal = ecoSoumise;
+
+  const coutActuel   = sal.reduce((s,e)=>s+e.coutActuel,0);
+  const coutOptimise = sal.reduce((s,e)=>s+e.coutOptimise,0);
+  const eligibles    = sal.filter(e=>e.eligible);
+  const tuteurs      = sal.filter(e=>e.tuteur);
+
+  const nivX=(v)=>{const p=ecoSoumise/7;if(v>=p*6)return 0;if(v>=p*5)return 1;if(v>=p*4)return 2;if(v>=p*3)return 3;if(v>=p*2)return 4;if(v>=p)return 5;return 6;};
+
+  return {
+    sal, statut,
+    ecoFormation, eco100Form,
+    fipu, pdc,
+    ecoSoumise, eco100, ecoTotal,
+    comm10, commTotal, ecoClient,
+    coutActuel, coutOptimise, ecoCharges:coutActuel-coutOptimise,
+    eligibles, tuteurs,
+    niv100:nivX(eco100), nivTotal:nivX(ecoSoumise)
+  };
+}
+function fmt(n){return Math.round(n).toLocaleString('fr-FR')+' €'}
+
+// ===== ADMIN =====
+function updateAdminCount() {
+  document.getElementById('admin-count').textContent=submissions.length;
+}
+function renderAdmin() {
+  const search=(document.getElementById('admin-search')||{value:''}).value.toLowerCase();
+  const fc=(document.getElementById('admin-filter-contract')||{value:''}).value;
+  document.getElementById('admin-subtitle').textContent=`${submissions.length} dossier${submissions.length>1?'s':''} reçu${submissions.length>1?'s':''}`;
+  const filtered=submissions.filter(s=>{
+    const mS=!search||s.entreprise.name.toLowerCase().includes(search)||s.entreprise.siret.includes(search);
+    const mC=!fc||s.salaries.some(e=>e.contract_type===fc);
+    return mS&&mC;
+  });
+  const tbody=document.getElementById('admin-tbody');
+  if(filtered.length===0){tbody.innerHTML=`<tr><td colspan="10" class="empty">Aucun dossier trouvé.</td></tr>`;return;}
+  const statutColor = {
+    'SAS':'#2563eb','SASU':'#2563eb','SARL':'#7c3aed','EURL':'#7c3aed',
+    'SA':'#0d9488','EI':'#0d9488','EIRL':'#0d9488',
+    'ASSO_EMPLOYEUSE':'#d97706','SCOP':'#16a34a','SCIC':'#16a34a','COOP':'#16a34a','GIE':'#64748b',
+    'MICRO':'#dc2626','TNS':'#dc2626'
+  };
+  tbody.innerHTML=filtered.map((sub,i)=>{
+    const a=calculerAudit(sub);
+    const d=new Date(sub.submitted_at).toLocaleDateString('fr-FR');
+    const st=sub.entreprise.statut_juridique||'';
+    const stColor=statutColor[st]||'#64748b';
+    const stBadge=st?`<span class="pill" style="background:${stColor}18;color:${stColor};font-size:10px">${st}</span>`:'<span class="pill pill-gray">—</span>';
+    return `<tr>
+      <td style="font-weight:600;color:#0f172a">${sub.entreprise.name}</td>
+      <td style="font-family:monospace;font-size:11px;color:#64748b">${sub.entreprise.siret}</td>
+      <td>${stBadge}</td>
+      <td style="color:#64748b">${sub.entreprise.phone}</td>
+      <td><span class="pill pill-gray">${a.sal.length}</span></td>
+      <td><span class="pill pill-green">${a.eligibles.length}</span></td>
+      <td style="font-weight:600;color:#16a34a;font-variant-numeric:tabular-nums">${fmt(a.ecoTotal)}</td>
+      <td>${a.fipu.eligible?`<span class="pill pill-blue">${fmt(a.fipu.total)}</span>`:'<span class="pill pill-gray">—</span>'}</td>
+      <td style="font-size:12px;color:#94a3b8">${d}</td>
+      <td><button class="btn btn-sm" onclick="openRapport(${submissions.indexOf(sub)})">Voir l'audit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openRapport(idx) {
+  const sub=submissions[idx];
+  const a=calculerAudit(sub);
+  const d=new Date(sub.submitted_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const DIAG_COLS=[
+    ['#16a34a','#22c55e','#eab308','#f97316','#ea580c','#dc2626','#991b1b'],
+    ['A','B','C','D','E','F','G']
+  ];
+  function diagCol(label,activeIdx,valLabel) {
+    return DIAG_COLS[1].map((l,i)=>{
+      const col=DIAG_COLS[0][i];
+      const isActive=i===activeIdx;
+      return `<div class="diag-row">
+        <div class="dl" style="background:${col};opacity:${isActive?1:.15}">${l}</div>
+        <div class="db" style="background:${col};opacity:${isActive?1:.08}">${isActive?`<span>${valLabel}</span>`:''}</div>
+      </div>`;
+    }).join('');
+  }
+  function scenBadge(sc) {
+    const map={
+      '100%':'pill-green',
+      'Dérogation*':'pill-blue',
+      'Tuteur':'pill-orange',
+      'Maître d\'app.':'pill-orange',
+      'Aide embauche':'pill-green',
+      'Reconversion':'pill-blue'
+    };
+    const isDero = sc==='Dérogation*';
+    const badge = `<span class="pill ${map[sc]||'pill-gray'}" style="margin-right:3px" ${isDero?'title="Sous réserve de dérogation OPCO"':''}>${sc}</span>`;
+    return badge;
+  }
+  const html=`
+    <div class="rh">
+      <h1>Analyse Stratégique — ${sub.entreprise.name}</h1>
+      <p class="rh-sub">Optimisation Financière & Développement des Compétences</p>
+
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin:18px 0 16px"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px">
+        <div><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px">Raison sociale</div><div style="font-size:13px;font-weight:600;color:#e2e8f0">${sub.entreprise.name}</div></div>
+        <div><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px">SIRET</div><div style="font-size:13px;font-weight:600;color:#e2e8f0">${sub.entreprise.siret}</div></div>
+        <div><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px">Téléphone</div><div style="font-size:13px;font-weight:600;color:#e2e8f0">${sub.entreprise.phone}</div></div>
+        <div><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px">Forme juridique</div><div style="font-size:13px;font-weight:600;color:#e2e8f0">${sub.entreprise.statut_juridique||'—'}${sub.entreprise.avat?` <span style="font-size:11px;color:${sub.entreprise.avat==='oui'?'#4ade80':'#fbbf24'}">(AVAT : ${sub.entreprise.avat==='oui'?'✓ Oui':'✗ Non'})</span>`:''}</div></div>
+        <div><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px">OPCO</div><div style="font-size:13px;font-weight:600;color:#e2e8f0">${sub.entreprise.opco||'—'}</div></div>
+        <div><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px">Statut juridique</div><div style="font-size:13px;font-weight:600;color:#e2e8f0">${sub.entreprise.statut_juridique||'—'}</div></div>
+        <div style="grid-column:span 1"><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:6px">Effectifs</div>
+          <div style="display:flex;flex-direction:column;gap:3px">
+            ${[['CDI',sub.entreprise.effectif_cdi||0],['CDD',sub.entreprise.effectif_cdd||0],['Apprentissage',sub.entreprise.effectif_apprentissage||0],['Alternance',sub.entreprise.effectif_alternance||0],['Contrat Pro',sub.entreprise.effectif_contrat_pro||0]].filter(([,n])=>n>0).map(([l,n])=>`<div style="font-size:13px;font-weight:600;color:#e2e8f0">${l} — ${n}</div>`).join('')||'<div style="font-size:13px;color:#475569">—</div>'}
+          </div>
+        </div>
+        <div><div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px">Date</div><div style="font-size:13px;font-weight:600;color:#e2e8f0">${d}</div></div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,.1);margin-bottom:16px"></div>
+
+      <div class="rh-meta">
+        <div class="rh-item"><label>Salariés analysés</label><span>${a.sal.length}</span></div>
+        <div class="rh-item"><label>Profils éligibles</label><span>${a.eligibles.length}</span></div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Économie formation (100%)</div><div class="kpi-val green">${fmt(a.eco100Form)}</div><div class="kpi-sub">Profils 16-29 ans validés</div></div>
+      <div class="kpi"><div class="kpi-label">Économie totale estimée</div><div class="kpi-val blue">${fmt(a.ecoTotal)}</div><div class="kpi-sub">Formation + Santé FIPU</div></div>
+      <div class="kpi"><div class="kpi-label">Économie charges sociales</div><div class="kpi-val">${fmt(a.ecoCharges)}</div><div class="kpi-sub">Coût actuel → coût optimisé</div></div>
+    </div>
+
+    ${a.fipu.eligible ? `
+    <div class="card">
+      <div class="sec-title">Actions de Santé — Fonds FIPU (Prévention Ergonomique)</div>
+      <div style="display:grid;grid-template-columns:repeat(${a.fipu.preventeur>0?3:2},1fr);gap:12px;margin-bottom:16px">
+        ${a.fipu.preventeur>0?`<div class="kpi" style="border-color:#bfdbfe;background:#eff6ff"><div class="kpi-label">Salarié préventeur</div><div class="kpi-val" style="color:#2563eb;font-size:18px">${fmt(a.fipu.preventeur)}</div><div class="kpi-sub">Forfait net — 1 salarié dédié à la prévention</div></div>`:''}
+        <div class="kpi" style="border-color:#bbf7d0;background:#f0fdf4"><div class="kpi-label">Diagnostic ergonomique</div><div class="kpi-val" style="color:#16a34a;font-size:18px">${fmt(a.fipu.diagnostic)}</div><div class="kpi-sub">Remboursement FIPU 70%</div></div>
+        <div class="kpi" style="border-color:#bbf7d0;background:#f0fdf4"><div class="kpi-label">Actions de sensibilisation</div><div class="kpi-val" style="color:#16a34a;font-size:18px">${fmt(a.fipu.sensibilisation)}</div><div class="kpi-sub">Remboursement FIPU 70%</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px">
+        <span style="font-size:13px;font-weight:600;color:#0f172a">Total FIPU estimé</span>
+        <span style="font-size:18px;font-weight:700;color:#16a34a;font-variant-numeric:tabular-nums">${fmt(a.fipu.total)}</span>
+      </div>
+      ${a.fipu.avat?`<div style="margin-top:12px;padding:10px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e">⚠️ ${FIPU_AVAT_NOTE}</div>`:''}
+    </div>
+    `:''}
+
+    ${a.pdc.eligible ? `
+    <div class="card" style="border-color:#e0e7ff">
+      <div class="sec-title">Plan de Développement des Compétences (PDC)</div>
+      <div style="padding:16px;background:#f5f3ff;border:1px solid #e0e7ff;border-radius:8px;font-size:13px;color:#4c1d95;line-height:1.8">
+        Cette structure est éligible au Plan de Développement des Compétences.<br>
+        En choisissant le Plan de Développement des Compétences, vous économisez notre commission : <strong>${fmt(a.pdc.commEconomisee)}</strong>.
+      </div>
+    </div>
+    `:''}
+
+    <div class="card">
+      <div class="sec-title">Diagnostic financier</div>
+      <div class="diag">
+        <div><div class="diag-col-title">Situation actuelle</div>${diagCol('actuel',6,'Sans optimisation')}</div>
+        <div><div class="diag-col-title">Économie validée (100%)</div>${diagCol('100',a.niv100,fmt(a.eco100))}</div>
+        <div><div class="diag-col-title">Économie totale estimée</div>${diagCol('total',a.nivTotal,fmt(a.ecoSoumise))}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Analyse par salarié</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Nom</th><th>Poste</th><th>Âge</th><th>Contrat</th><th>Salaire brut/an</th><th>Scénario #1</th><th>Scénario #2</th><th>Scénario #3</th></tr></thead>
+          <tbody>
+            ${a.sal.map(s=>`<tr>
+              <td style="font-weight:600">${s.last_name} ${s.first_name}${s.rqth?' <span class="pill pill-blue" style="font-size:10px">RQTH</span>':''}</td>
+              <td style="color:#64748b">${s.job_title}</td>
+              <td><span class="pill pill-gray">${s.age} ans</span></td>
+              <td>${s.contract_type}</td>
+              <td style="font-variant-numeric:tabular-nums">${fmt(s.sba)}</td>
+              <td style="font-variant-numeric:tabular-nums">
+                ${s.sc1>0?`<span style="color:#16a34a;font-weight:600">${fmt(s.sc1)}</span><br><span class="pill pill-green" style="font-size:10px;margin-top:3px">${s.sc1Label}</span>`:'<span class="pill pill-gray">—</span>'}
+              </td>
+              <td style="font-variant-numeric:tabular-nums">
+                ${s.sc2>0?`<span style="color:#2563eb;font-weight:600">${fmt(s.sc2)}</span><br><span class="pill pill-blue" style="font-size:10px;margin-top:3px">${s.sc2Label}</span>`:'<span class="pill pill-gray">—</span>'}
+              </td>
+              <td style="font-variant-numeric:tabular-nums">
+                ${s.sc3>0?`<span style="color:#7c3aed;font-weight:600">${fmt(s.sc3)}</span><br><span class="pill" style="font-size:10px;margin-top:3px;background:#f5f3ff;color:#7c3aed">${s.sc3Label}</span>`:'<span class="pill pill-gray">—</span>'}
+              </td>
+            </tr>`).join('')}
+          </tbody>
+          <tfoot><tr>
+            <td colspan="5">TOTAL (${a.sal.length} salariés)</td>
+            <td style="color:#16a34a;font-weight:700;font-variant-numeric:tabular-nums">${fmt(a.ecoFormation)}</td>
+            <td style="color:#2563eb;font-weight:700;font-variant-numeric:tabular-nums">${fmt(a.sal.reduce((t,s)=>t+s.sc2,0))}</td>
+            <td style="color:#7c3aed;font-weight:700;font-variant-numeric:tabular-nums">${fmt(a.sal.reduce((t,s)=>t+s.sc3,0))}<span style="font-size:11px;color:#94a3b8;margin-left:6px">* sous réserve dérogation OPCO</span></td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Détail financier de l'accompagnement</div>
+      <div class="comm-grid">
+        <div class="comm-card neutral"><div class="comm-label">Économie soumise à commission</div><div class="comm-val">${fmt(a.ecoSoumise)}</div><div class="comm-sub">Formation + Santé FIPU (HT)</div></div>
+        <div class="comm-card blue"><div class="comm-label">Notre accompagnement</div><div class="comm-val blue">${fmt(a.commTotal)}</div><div class="comm-sub">Forfait 990€ + 10% HT</div></div>
+        <div class="comm-card green"><div class="comm-label">Votre économie nette</div><div class="comm-val green">${fmt(a.ecoClient)}</div><div class="comm-sub">Gain conservé après commission</div></div>
+      </div>
+      <div style="padding:14px;background:#f8fafc;border-radius:8px;font-size:12px;color:#64748b;line-height:1.8">
+        <strong style="color:#0f172a">Principe de rémunération :</strong> Notre rémunération est alignée sur la performance — <strong>10% HT des montants effectivement encaissés</strong>. Le forfait de démarrage de <strong>990 € HT</strong> est facturé uniquement à compter de l'acceptation du dossier.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Récapitulatif des calculs</div>
+      ${[
+        ['Scénario #1 — Aide principale (7 300 €/salarié CDI/CDD)',fmt(a.ecoFormation),'green'],
+        ['Scénario #2 — Tuteur apprentissage (2 070 €/salarié CDI/CDD)',fmt(a.sal.reduce((t,s)=>t+s.sc2,0)),''],
+        ['Scénario #3 — Tuteur reconversion (1 380 €/salarié CDI/CDD)',fmt(a.sal.reduce((t,s)=>t+s.sc3,0)),''],
+        ...(a.fipu.eligible?[['Aide FIPU Santé (préventeur + diagnostic + sensibilisation)',fmt(a.fipu.total),'']]:[]),
+        ['Sous-total soumis à commission (Scénario #1 + FIPU)',fmt(a.ecoSoumise),''],
+        ['Forfait démarrage',fmt(990),''],
+        ['Commission 10% sur économie soumise',fmt(a.comm10),''],
+        ['Profils CDI/CDD éligibles',`${a.eligibles.length} salarié${a.eligibles.length>1?'s':''}`,''  ],
+      ].map(([k,v,c])=>`<div class="calc-row"><span class="lbl">${k}</span><span class="val ${c}">${v}</span></div>`).join('')}
+    </div>`;
+
+  document.getElementById('rapport-content').innerHTML=html;
+  document.getElementById('admin-list-view').style.display='none';
+  document.getElementById('admin-rapport-view').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function closeRapport() {
+  document.getElementById('admin-list-view').style.display='block';
+  document.getElementById('admin-rapport-view').style.display='none';
+  renderAdmin();
+}
+
+// ===== INIT =====
+updateAdminCount();
+</script>
+</body>
+</html>
